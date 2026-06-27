@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E3A46">
+<title>Assistente de voz — diabetes</title>
+<style>
+  :root{
+    --ink:#0E3A46; --ink2:#13525F; --accent:#0E9C8E; --accent-d:#0B7A6F;
+    --surface:#F2F7F7; --card:#fff; --line:#DCE8E7; --txt:#11201F; --txt2:#5C6F6F; --txt3:#8AA0A0;
+    --verde:#15803D; --verde-bg:#E7F4EC; --amarelo:#B45309; --amarelo-bg:#FBEFDD; --vermelho:#B91C1C; --vermelho-bg:#FBE7E7;
+    --radius:18px; --tap:52px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--surface);color:var(--txt);line-height:1.45;padding-bottom:env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
+  .num{font-variant-numeric:tabular-nums}
+  #app{max-width:520px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:0 18px 28px}
+  header{padding:16px 2px 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(14,156,142,.16)}
+  header h1{font-size:17px;margin:0;font-weight:800;letter-spacing:-.01em}
+  .badge-off{font-size:10.5px;font-weight:700;color:var(--accent-d);background:var(--verde-bg);border:1px solid #bfe3d8;padding:2px 7px;border-radius:999px;margin-left:auto}
+  .disclaimer{font-size:12.5px;color:var(--txt2);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:8px;line-height:1.4}
+  .disclaimer b{color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-top:14px;box-shadow:0 1px 2px rgba(14,58,70,.05),0 10px 26px rgba(14,58,70,.05)}
+  .mic-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 0 2px}
+  .mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s,background .2s;box-shadow:0 10px 24px rgba(14,156,142,.35)}
+  .mic:active{transform:scale(.96)}
+  .mic.rec{background:var(--vermelho);animation:pulse 1.3s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(185,28,28,.4)}50%{box-shadow:0 0 0 16px rgba(185,28,28,0)}}
+  .mic-status{font-size:13.5px;color:var(--txt2);font-weight:600;min-height:18px;text-align:center}
+  label.fld{display:block;font-size:13px;font-weight:700;color:var(--txt2);margin:14px 2px 6px}
+  textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;background:#fff;color:var(--txt);min-height:84px;line-height:1.45;resize:vertical}
+  textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .help{font-size:12px;color:var(--txt3);margin-top:6px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:var(--tap);border:0;border-radius:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:14px}
+  .btn:active{transform:scale(.99)} .btn:disabled{opacity:.5}
+  .btn-primary{background:var(--ink);color:#fff}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:800;padding:6px 13px;border-radius:999px}
+  .badge.verde{background:var(--verde-bg);color:var(--verde)} .badge.amarelo{background:var(--amarelo-bg);color:var(--amarelo)} .badge.vermelho{background:var(--vermelho-bg);color:var(--vermelho)}
+  .msg{font-size:15.5px;line-height:1.5;margin-top:12px;white-space:pre-wrap}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kv:last-child{border-bottom:0}.kv .k{color:var(--txt2)}.kv .v{font-weight:700;text-align:right}
+  .flag{font-size:13.5px;font-weight:600;border-radius:12px;padding:11px 13px;margin-top:10px}
+  .flag.warn{background:var(--amarelo-bg);color:#7c3a00;border:1px solid #f0d6a8}
+  .flag.danger{background:var(--vermelho-bg);color:#7f1d1d;border:1px solid #f0bcbc}
+  .flag ul{margin:6px 0 0;padding-left:18px}
+  .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--txt3);margin:16px 2px 6px}
+  .foot{font-size:11.5px;color:var(--txt3);text-align:center;padding:18px 6px 4px;line-height:1.5}
+  .itemlist{font-size:13px;color:var(--txt2);margin-top:8px}
+  .itemlist span{display:inline-block;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 9px;margin:2px 3px 0 0;font-weight:600}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><span class="dot"></span><h1>Assistente de voz · diabetes</h1><span class="badge-off">offline</span></header>
+  <div class="disclaimer"><b>Apoio de registro.</b> Não diagnostica, não decide dose e não substitui sua equipe de saúde. Funciona no seu aparelho, sem enviar nada para servidores. Confira sempre o que foi entendido antes de qualquer decisão.</div>
+
+  <div class="card">
+    <div class="mic-wrap">
+      <button class="mic" id="mic" aria-label="Gravar">🎙️</button>
+      <div class="mic-status" id="status">Toque para falar o que comeu, sua glicemia e como está</div>
+    </div>
+    <label class="fld" for="transcript">Transcrição (confira e ajuste se precisar)</label>
+    <textarea id="transcript" placeholder="Ex.: comi arroz e feijão, glicemia 140 mg/dL agora, me sinto bem"></textarea>
+    <div class="help" id="sttHelp"></div>
+    <button class="btn btn-primary" id="send" disabled>Analisar</button>
+  </div>
+
+  <div id="result"></div>
+  <div class="foot">Use como apoio de registro e converse com sua equipe de saúde para decisões de tratamento. Em sintomas graves, procure atendimento.</div>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const ta = $("transcript"), sendBtn = $("send"), statusEl = $("status"), micBtn = $("mic"), resultEl = $("result");
+ta.addEventListener("input", () => { sendBtn.disabled = ta.value.trim().length === 0; });
+
+/* ===== Reconhecimento de voz (com fallback p/ digitação) ===== */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, recording = false, finalText = "";
+if (SR) {
+  rec = new SR(); rec.lang = "pt-BR"; rec.continuous = true; rec.interimResults = true;
+  rec.onresult = (e) => {
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalText += t + " "; else interim += t;
+    }
+    ta.value = (finalText + interim).trim(); sendBtn.disabled = ta.value.trim().length === 0;
+  };
+  rec.onerror = (e) => { stopRec(); statusEl.textContent = e.error === "not-allowed" ? "Permita o microfone para gravar" : "Não consegui ouvir — tente de novo ou digite"; };
+  rec.onend = () => { if (recording) { recording = false; micBtn.classList.remove("rec"); statusEl.textContent = "Confira a transcrição e toque em Analisar"; } };
+} else { $("sttHelp").textContent = "Seu navegador não suporta gravação por voz — digite no campo acima."; micBtn.style.display = "none"; }
+function startRec(){ try { finalText = ta.value ? ta.value + " " : ""; rec.start(); recording = true; micBtn.classList.add("rec"); statusEl.textContent = "Ouvindo… toque para parar"; } catch(_){} }
+function stopRec(){ recording = false; micBtn.classList.remove("rec"); try { rec.stop(); } catch(_){} }
+micBtn.addEventListener("click", () => { if (!rec) return; recording ? stopRec() : startRec(); });
+
+/* ============================================================
+   MOTOR OFFLINE — determinístico, roda no navegador
+   ============================================================ */
+function stripAccents(s){ return s.normalize("NFKD").replace(/[\u0300-\u036f]/g, ""); }
+function norm(s){ return stripAccents(String(s||"").toLowerCase()); }
+
+// Dicionário de alimentos comuns (BR). carb = g por 100g; porcao = porção típica em g (estimativa).
+const FOODS = [
+  { k:["arroz integral"], nome:"arroz integral", carb:26, porcao:120 },
+  { k:["arroz"], nome:"arroz", carb:28, porcao:120 },
+  { k:["feijao","feijão"], nome:"feijão", carb:14, porcao:80 },
+  { k:["estrogonofe","estrogonoff","stroganoff","strogonoff"], nome:"estrogonofe", carb:6, porcao:200 },
+  { k:["pao integral","pão integral"], nome:"pão integral", carb:44, porcao:50 },
+  { k:["pao","pão"], nome:"pão", carb:58, porcao:50 },
+  { k:["macarrao","macarrão","massa"], nome:"macarrão", carb:30, porcao:140 },
+  { k:["batata doce"], nome:"batata doce", carb:18, porcao:130 },
+  { k:["batata"], nome:"batata", carb:12, porcao:150 },
+  { k:["mandioca","aipim","macaxeira"], nome:"mandioca", carb:30, porcao:120 },
+  { k:["tapioca"], nome:"tapioca", carb:62, porcao:80 },
+  { k:["pizza"], nome:"pizza", carb:30, porcao:100 },
+  { k:["ovo","ovos"], nome:"ovo", carb:1, porcao:50 },
+  { k:["frango"], nome:"frango", carb:0, porcao:120 },
+  { k:["carne","bife","patinho"], nome:"carne", carb:0, porcao:120 },
+  { k:["banana"], nome:"banana", carb:26, porcao:100 },
+  { k:["maca","maçã"], nome:"maçã", carb:13, porcao:130 },
+  { k:["laranja"], nome:"laranja", carb:9, porcao:130 },
+  { k:["mamao","mamão"], nome:"mamão", carb:10, porcao:150 },
+  { k:["leite"], nome:"leite", carb:5, porcao:200 },
+  { k:["iogurte"], nome:"iogurte", carb:5, porcao:170 },
+  { k:["queijo"], nome:"queijo", carb:3, porcao:30 },
+  { k:["aveia"], nome:"aveia", carb:66, porcao:40 },
+  { k:["acucar","açúcar"], nome:"açúcar", carb:100, porcao:10 },
+  { k:["refrigerante","refri","coca","guarana","guaraná"], nome:"refrigerante", carb:10, porcao:350 },
+  { k:["suco"], nome:"suco", carb:11, porcao:250 },
+  { k:["cenoura"], nome:"cenoura", carb:8, porcao:80 },
+  { k:["tomate"], nome:"tomate", carb:3, porcao:80 },
+  { k:["alface","salada"], nome:"salada", carb:2, porcao:50 },
+];
+
+// Sinais de risco (sempre acento-removido)
+const RED = [
+  { re:/\bvomit/, t:"vômito" }, { re:/\bcetona|cetose|cetoacidose\b/, t:"cetonas" },
+  { re:/\bdesmai|apaguei|perdi a consciencia\b/, t:"desmaio" }, { re:/\bconvuls/, t:"convulsão" },
+  { re:/\bconfus|desorientad|nao sei onde estou\b/, t:"confusão" },
+  { re:/dor (no peito|abdominal|forte na barriga|muito forte na barriga)/, t:"dor abdominal/no peito" },
+  { re:/\bfalta de ar|dificuldade (para|pra) respirar|nao consigo respirar\b/, t:"falta de ar" },
+  { re:/\bnao enxergo|visao turva|vista embacada\b/, t:"alteração visual" },
+];
+// Sintomas de atenção (não necessariamente vermelho sozinhos)
+const SINTOMAS = [
+  { re:/\btremor|tremend/, t:"tremor" }, { re:/\bsuor frio|suando frio\b/, t:"suor frio" },
+  { re:/\btontur|tonto|tonta\b/, t:"tontura" }, { re:/\bfraqueza|fraco|fraca\b/, t:"fraqueza" },
+  { re:/\bdor de cabeca|cefaleia\b/, t:"dor de cabeça" }, { re:/\bnausea|enjoo\b/, t:"náusea" },
+];
+
+function extractGlucose(t){
+  // unidade
+  let unidade = null;
+  if (/mmol/.test(t)) unidade = "mmol/L";
+  else if (/mg\s*\/?\s*d?l|miligram/.test(t)) unidade = "mg/dL";
+  // valor: número perto de palavra de glicemia, ou número seguido de unidade
+  let valor = null;
+  const gluCtx = t.match(/(glicemia|glicose|glicada|acucar|açucar|glico|esta em|ta em|to com|estou com)[^\d]{0,15}(\d{1,3}(?:[.,]\d)?)/);
+  if (gluCtx) valor = parseFloat(gluCtx[2].replace(",", "."));
+  if (valor == null) {
+    const unitNum = t.match(/(\d{1,3}(?:[.,]\d)?)\s*(mg\s*\/?\s*d?l|mmol)/);
+    if (unitNum) valor = parseFloat(unitNum[1].replace(",", "."));
+  }
+  // horário (simples)
+  let horario = null;
+  const h = t.match(/\b(\d{1,2})\s*(?:h|horas|:\d{2})\b/);
+  if (/agora|nesse momento|neste momento/.test(t)) horario = "agora";
+  else if (h) horario = h[0];
+  return { valor, unidade, horario };
+}
+
+function extractFoods(t){
+  const found = [], used = new Set();
+  for (const f of FOODS) {
+    if (used.has(f.nome)) continue;
+    if (f.k.some(key => t.includes(norm(key)))) {
+      // quantidade aproximada (nº antes do alimento) — opcional
+      found.push({ nome:f.nome, carb:f.carb, porcao:f.porcao });
+      used.add(f.nome);
+    }
+  }
+  return found;
+}
+
+function analyze(rawText){
+  const t = norm(rawText);
+  const out = {
+    risco:{ nivel:"verde", motivo:"" },
+    carboidratos:{ min_g:null, max_g:null, valor_usado_g:null, confianca:"baixa" },
+    glicemia:{ valor:null, unidade:null, horario:null },
+    itens:[], dados_faltantes:[], red_flags:[], sintomas:[],
+  };
+  if (!t.trim()) { out.dados_faltantes.push("o que você comeu e sua glicemia"); out.risco.nivel="amarelo"; return out; }
+
+  // glicemia
+  const g = extractGlucose(t); out.glicemia = g;
+
+  // alimentos -> carboidratos (faixa, baixa confiança por ser áudio/porção estimada)
+  const foods = extractFoods(t); out.itens = foods.map(f => f.nome);
+  if (foods.length) {
+    const total = foods.reduce((s,f) => s + (f.carb * f.porcao / 100), 0);
+    out.carboidratos.valor_usado_g = Math.round(total);
+    out.carboidratos.min_g = Math.round(total * 0.7);
+    out.carboidratos.max_g = Math.round(total * 1.3);
+    out.carboidratos.confianca = "baixa";
+  }
+
+  // sinais de risco
+  for (const r of RED) if (r.re.test(t)) out.red_flags.push(r.t);
+  for (const s of SINTOMAS) if (s.re.test(t)) out.sintomas.push(s.t);
+
+  // glicemia em faixa de risco
+  if (g.valor != null && g.unidade) {
+    const baixa = g.unidade === "mg/dL" ? g.valor < 70 : g.valor < 3.9;
+    const alta  = g.unidade === "mg/dL" ? g.valor > 250 : g.valor > 13.9;
+    if (baixa) out.red_flags.push("glicemia muito baixa");
+    if (alta)  out.red_flags.push("glicemia muito alta");
+  }
+
+  // dados faltantes
+  if (g.valor == null) out.dados_faltantes.push("sua glicemia atual");
+  else if (!g.unidade) out.dados_faltantes.push("a unidade da glicemia (mg/dL ou mmol/L)");
+  if (!foods.length) out.dados_faltantes.push("o que você comeu");
+
+  // classificação
+  if (out.red_flags.length) { out.risco.nivel = "vermelho"; out.risco.motivo = out.red_flags.join(", "); }
+  else if (out.dados_faltantes.length) { out.risco.nivel = "amarelo"; out.risco.motivo = "faltam dados"; }
+  else { out.risco.nivel = "verde"; }
+
+  // mensagem
+  out.mensagem = composeMessage(out);
+  return out;
+}
+
+function carbStr(c){
+  if (c.min_g != null) return `${c.min_g}–${c.max_g} g (aprox. ${c.valor_usado_g} g, confiança baixa)`;
+  return "não identificados";
+}
+function composeMessage(o){
+  const gli = o.glicemia.valor != null ? `${o.glicemia.valor}${o.glicemia.unidade ? " " + o.glicemia.unidade : ""}${o.glicemia.horario ? " (" + o.glicemia.horario + ")" : ""}` : "não informada";
+  let m = "";
+  if (o.itens.length) m += `Entendi que você comeu: ${o.itens.join(", ")}. Estimativa de carboidratos: ${carbStr(o.carboidratos)}. `;
+  else m += `Não identifiquei alimentos com clareza. `;
+  m += `Glicemia: ${gli}. `;
+  if (o.risco.nivel === "vermelho")
+    m += `\n\nIsso pede atenção: siga seu plano de ação orientado pela equipe de saúde e, em sintomas importantes ou piora, procure atendimento agora. Não calculo dose de insulina.`;
+  else if (o.dados_faltantes.length)
+    m += `\n\nPara um registro mais completo, confirme: ${o.dados_faltantes.join("; ")}.`;
+  else
+    m += `\n\nRegistro feito. Lembre-se: este app não calcula dose de insulina — para decisões de tratamento, siga sua prescrição e fale com sua equipe de saúde.`;
+  return m;
+}
+
+/* ===== render ===== */
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function analisar(){
+  const txt = ta.value.trim(); if (!txt) return;
+  if (recording) stopRec();
+  const d = analyze(txt);
+  const nivel = d.risco.nivel;
+  const lbl = { verde:"Verde", amarelo:"Amarelo", vermelho:"Vermelho" }[nivel];
+  let html = `<div class="card">
+    <span class="badge ${nivel}">${nivel === "vermelho" ? "⚠️" : "●"} Classificação: ${lbl}</span>
+    <div class="msg">${esc(d.mensagem)}</div>`;
+  if (d.itens.length) html += `<div class="itemlist">${d.itens.map(i => `<span>${esc(i)}</span>`).join("")}</div>`;
+  html += `<div class="eyebrow">Resumo</div>
+    <div class="kv"><span class="k">Carboidratos</span><span class="v num">${d.carboidratos.min_g != null ? `${d.carboidratos.min_g}–${d.carboidratos.max_g} g` : "—"}</span></div>
+    <div class="kv"><span class="k">Glicemia</span><span class="v num">${d.glicemia.valor != null ? esc(d.glicemia.valor + (d.glicemia.unidade ? " " + d.glicemia.unidade : "")) : "não informada"}</span></div>`;
+  if (d.sintomas.length) html += `<div class="flag warn"><b>Sintomas mencionados:</b> ${d.sintomas.map(esc).join(", ")}</div>`;
+  if (d.dados_faltantes.length && nivel !== "vermelho") html += `<div class="flag warn"><b>Confirme:</b><ul>${d.dados_faltantes.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  if (nivel === "vermelho") html += `<div class="flag danger"><b>Sinais de atenção:</b> ${d.red_flags.map(esc).join(", ")}. Siga seu plano e procure atendimento se houver piora.</div>`;
+  html += `</div>`;
+  resultEl.innerHTML = html;
+  resultEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+sendBtn.addEventListener("click", analisar);
+
+// expõe o motor p/ inspeção/teste
+window.ConthayOffline = { analyze };
+</script>
+</body>
+</html>
